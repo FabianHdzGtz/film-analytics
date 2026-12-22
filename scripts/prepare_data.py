@@ -22,7 +22,7 @@ CACHE_FILE = RAW / "metadata_cache.csv"
 BASE_URL = "https://api.themoviedb.org/3"
 
 DIARY_COLS = [
-    "tmdb_id", "Watched Date", "Rating", "Rewatch", "Tags"
+    "tmdb_id", "Watched Date", "Rating", "Rewatch"
 ]
 
 FILM_COLS = [

@@ -2,33 +2,39 @@ async function main() {
 
     const parseDate = d3.timeParse("%Y-%m-%d");
 
+
     const diary = await d3.csv("./data/diary.csv", d => ({
         tmdb_id: Number(d.tmdb_id),
         watched_date: parseDate(d.watched_date),
         rating: Number(d.rating)
     }));
 
+    const films = await d3.json("./data/films.json");
+
+    const filmsById = d3.index(films, d => d.tmdb_id);
+
+
+    
 
     const data2026 = diary.filter(d =>
     d.watched_date.getUTCFullYear() === 2026
   
 	);
 
-	const counts = d3.rollups(
+	const groups = d3.flatGroup(
     data2026,
-    group => group.length,
     d => d.watched_date,
     d => d.rating
 	);
 
 
-	const points = counts.flatMap(([date, ratings]) =>
-	    ratings.map(([rating, count]) => ({
+	const points = groups.map(([date, rating, group]) => ({
 	        watched_date: date,
 	        rating: rating,
-	        count: count
-	    }))
-	);
+	        count: group.length,
+            films: group.map(d => filmsById.get(d.tmdb_id))
+	    }));
+
 
 	const radius = count => 4 * Math.sqrt(count);
 
@@ -50,6 +56,13 @@ async function main() {
     .attr("width", width)
     .attr("height", height);
 
+    const tooltip = d3.select("body")
+    .append("div")
+    .attr("class", "tooltip")
+    .text("Tooltip de prueba");
+
+
+    
 
     const x = d3.scaleUtc()
     .domain([
@@ -72,13 +85,46 @@ async function main() {
 	    .tickFormat(d3.format(".1f"));
 
 
-    svg.selectAll("circle")
+    const circles = svg.selectAll("circle")
     .data(points)
     .join("circle")
     .attr("cx", d => x(d.watched_date))
     .attr("cy", d => y(d.rating))
     .attr("r", d => radius(d.count))
     .attr("fill", "#019DCE");
+
+    
+    const formatDate = d3.timeFormat("%d %B %Y");
+
+    circles
+        .on("mouseenter", (event, d) => {
+
+            const header = `${formatDate(d.watched_date)} \n ${d.rating}/5`;
+
+            const titles = d.films
+                .map(f => `${f.title} (${f.year})`)
+                .join("\n");
+
+
+            tooltip
+                .text(`${header}\n\n${titles}`)
+                .style("opacity", 1);
+
+            d3.select(event.currentTarget)
+            .raise()
+            .attr("fill", "#171717");
+        })
+        .on("mousemove", (event, d) => {
+        tooltip
+            .style("left", `${event.clientX + 15}px`)
+            .style("top", `${event.clientY + 15}px`);
+        })
+        .on("mouseleave", (event, d) => {
+            tooltip.style("opacity", 0);
+
+            d3.select(event.currentTarget)
+                .attr("fill", "#019DCE");
+        });
 
 
 

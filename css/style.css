@@ -56,3 +56,26 @@ p {
 
 
 }
+
+
+#year-selector {
+    margin-bottom: 20px;
+    color: var(--muted);
+}
+
+#year-selector button {
+    background: none;
+    border: none;
+    font-family: var(--font-main);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+#year-selector button[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+

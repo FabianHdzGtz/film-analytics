@@ -1,5 +1,7 @@
 async function main() {
 
+
+
     const parseDate = d3.timeParse("%Y-%m-%d");
 
 
@@ -9,6 +11,17 @@ async function main() {
         rating: Number(d.rating)
     }));
 
+    const calendarDiary = diary.map(d => ({
+        ...d,
+        watched_year: d.watched_date.getFullYear(),
+        calendar_date: new Date(
+            2026,
+            d.watched_date.getMonth(),
+            d.watched_date.getDate()
+        )
+    }));
+
+
     const films = await d3.json("./data/films.json");
 
     const filmsById = d3.index(films, d => d.tmdb_id);
@@ -16,24 +29,25 @@ async function main() {
 
     
 
-    const data2026 = diary.filter(d =>
-    d.watched_date.getUTCFullYear() === 2026
-  
-	);
+    const dataYears = calendarDiary.filter(d =>
+        d.watched_year === 2025 || d.watched_year === 2026
+    );
 
 	const groups = d3.flatGroup(
-    data2026,
+    dataYears,
     d => d.watched_date,
     d => d.rating
 	);
 
 
 	const points = groups.map(([date, rating, group]) => ({
-	        watched_date: date,
-	        rating: rating,
-	        count: group.length,
-            films: group.map(d => filmsById.get(d.tmdb_id))
-	    }));
+        watched_date: date,
+        watched_year: group[0].watched_year,
+        calendar_date: group[0].calendar_date,
+        rating: rating,
+        count: group.length,
+        films: group.map(d => filmsById.get(d.tmdb_id))
+	}));
 
 
 	const radius = count => 4 * Math.sqrt(count);
@@ -85,13 +99,64 @@ async function main() {
 	    .tickFormat(d3.format(".1f"));
 
 
+
+    const activeColor = "#019DCE";
+    const inactiveColor = "#D3D3D3";
+
+    let activeYear = 2026;
+
+
     const circles = svg.selectAll("circle")
     .data(points)
     .join("circle")
-    .attr("cx", d => x(d.watched_date))
+    .attr("cx", d => x(d.calendar_date))
     .attr("cy", d => y(d.rating))
     .attr("r", d => radius(d.count))
-    .attr("fill", "#019DCE");
+    .attr("fill", d =>
+        d.watched_year === activeYear ? activeColor : inactiveColor
+    )
+    .style("pointer-events", d =>
+        d.watched_year === activeYear ? "auto" : "none"
+    )
+
+
+    function updateYear(year) {
+
+    activeYear = year;
+
+    circles
+        .attr("fill", d =>
+            d.watched_year === activeYear ? activeColor : inactiveColor
+        )
+        .style("pointer-events", d =>
+            d.watched_year === activeYear ? "auto" : "none"
+        );
+
+    circles
+        .filter(d => d.watched_year === activeYear)
+        .raise();
+
+    d3.selectAll("#year-selector button")
+        .attr("aria-pressed", "false");
+
+    d3.select(`#year-selector button[data-year="${activeYear}"]`)
+        .attr("aria-pressed", "true");
+
+
+    }
+
+
+    d3.selectAll("#year-selector button")
+    .on("click", event => {
+
+        const year = Number(event.currentTarget.dataset.year);
+
+        updateYear(year);
+
+
+    
+    });
+
 
     
     const formatDate = d3.timeFormat("%d %B %Y");
@@ -123,7 +188,7 @@ async function main() {
             tooltip.style("opacity", 0);
 
             d3.select(event.currentTarget)
-                .attr("fill", "#019DCE");
+                .attr("fill", activeColor);
         });
 
 

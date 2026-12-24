@@ -28,3 +28,10 @@ Exploring my film diary.
 ## Taste
 
 Exploring cinematic preferences through genres.
+
+
+
+```{=html}
+<div id="genre-selector"></div>
+<div id="genre-bubbles"></div>
+```

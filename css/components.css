@@ -5,6 +5,13 @@
     --line: #eaece8;
     --accent: #d12632;
 
+    --genre-drama: #019DCE;
+    --genre-comedy: #DC212C;
+    --genre-romance: #487439;
+    --genre-thriller: #F06B1C;
+    --genre-crime: #A56AAB;
+    --genre-all-films: #808080;
+
     --font-main: "Helvetica", "Liberation Sans", Arial, sans-serif;
 }
 
@@ -29,3 +36,30 @@
 
 
 }
+
+
+
+
+#year-selector,
+#genre-selector {
+    margin-bottom: 20px;
+    color: var(--muted);
+}
+
+#year-selector button,
+#genre-selector button  {
+    background: none;
+    border: none;
+    font-family: var(--font-main);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+#year-selector button[aria-pressed="true"],
+#genre-selector button[aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 700;
+}
+

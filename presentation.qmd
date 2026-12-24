@@ -1,0 +1,30 @@
+---
+title: "Film Analytics"
+format: 
+  revealjs:
+    css: css/components.css
+
+
+include-after-body:
+    text: |
+        <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+        <script type="module" src="./js/main.js"></script>
+---
+
+## Two Years in Film
+
+Exploring my film diary.
+
+```{=html}
+<div id="year-selector">
+    <button type="button" data-year="2025">2025</button>
+    <span>|</span>
+    <button type="button" data-year="2026">2026</button>
+</div>
+
+<div id="chart"></div>
+```
+
+## Taste
+
+Exploring cinematic preferences through genres.

@@ -1,7 +1,9 @@
 import { loadData } from "./data.js";
 import { drawTimeline } from "./charts/timeline.js";
-
 import { drawGenreBubbles } from "./charts/genreBubbles.js";
+import { drawRatingHistogram } from "./charts/ratingHistogram.js";
+
+
 
 
 async function main() {
@@ -12,6 +14,7 @@ async function main() {
     drawTimeline(diary, filmsById)
 
     const { topGenres, updateGenre } = drawGenreBubbles(diary);
+    const { updateHistogram } = drawRatingHistogram(diary, topGenres);
 
 
   const genreButtons = d3.select("#genre-selector")

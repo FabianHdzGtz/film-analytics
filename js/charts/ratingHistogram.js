@@ -1,4 +1,5 @@
 import { getGenreData } from "../data.js";
+import { createTooltip } from "../components/tooltip.js";
 
 export function drawRatingHistogram(diary, topGenres) {
 
@@ -56,9 +57,13 @@ export function drawRatingHistogram(diary, topGenres) {
         .attr("fill-opacity", 0.25);
 
 
-    const genreBarLayer = svg.append("g");
+    const genreBarLayer = svg.append("g")
+        .style("pointer-events", "none");
 
-    const meanLayer = svg.append("g");
+    const meanLayer = svg.append("g")
+        .style("pointer-events", "none");
+
+    const tooltip = createTooltip();
     
     function updateHistogram(genre) {
 
@@ -72,20 +77,45 @@ export function drawRatingHistogram(diary, topGenres) {
             d => d.rating
         );
 
+
+        allBars
+            .on("mouseenter", (event, d) => {
+
+                const genreCount = genreCounts.get(d.rating) ?? 0;
+
+                const text = `Rating: ${d.rating.toFixed(1)}\n\nAll films: ${d.count}\n${genre}: ${genreCount}`;
+
+                tooltip.move(event);
+                tooltip.show(text);
+            })
+            .on("mousemove", (event, d) => {
+                tooltip.move(event);
+            })
+            .on("mouseleave", (event, d) => {
+                tooltip.hide();
+            });
+
         const genreBins = ratings.map(rating => ({
             rating: rating,
             count: genreCounts.get(rating) ?? 0
         }));
 
+        const animation = svg.transition()
+            .duration(500);
+
         genreBarLayer.selectAll("rect")
             .data(genreBins, d => d.rating)
-            .join("rect")
+            .join(enter => enter.append("rect")
+                    .attr("y", y(0))
+                    .attr("height", 0)
+                )
             .attr("x", d => x(d.rating) - barWidth / 2)
-            .attr("y", d => y(d.count))
             .attr("width", barWidth)
-            .attr("height", d => y(0) - y(d.count))
             .attr("fill", `var(--genre-${genre.toLowerCase()})`)
-            .attr("fill-opacity", 0.85);
+            .attr("fill-opacity", 0.85)
+            .transition(animation)
+            .attr("height", d => y(0) - y(d.count))
+            .attr("y", d => y(d.count));
 
 
         const meanGenre = d3.mean(selectedViewings, d => d.rating);
@@ -93,16 +123,25 @@ export function drawRatingHistogram(diary, topGenres) {
         meanLayer.selectAll("line")
             .data([meanGenre])
             .join("line")
-            .attr("x1", d => x(d))
-            .attr("x2", d => x(d))
             .attr("y1", margin.top)
             .attr("y2", height - margin.bottom)
             .attr("stroke", `var(--genre-${genre.toLowerCase()})`)
             .attr("stroke-width", 1.5)
-            .attr("stroke-dasharray", "6 4");
+            .attr("stroke-dasharray", "6 4")
+            .transition(animation)
+            .attr("x1", d => x(d))
+            .attr("x2", d => x(d));
     }
 
 
+
+    const xAxis = d3.axisBottom(x)
+        .tickValues(ratings)
+        .tickFormat(d3.format(".1f"));
+
+    svg.append("g")
+        .attr("transform", `translate(0, ${height - margin.bottom})`)
+        .call(xAxis);
     
 
 

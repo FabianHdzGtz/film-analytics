@@ -63,3 +63,12 @@
     font-weight: 700;
 }
 
+#genre-connector svg {
+    overflow: visible;
+}
+
+
+#genre-bubbles svg {
+    overflow: visible;
+}
+

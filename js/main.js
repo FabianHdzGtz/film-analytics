@@ -2,6 +2,7 @@ import { loadData } from "./data.js";
 import { drawTimeline } from "./charts/timeline.js";
 import { drawGenreBubbles } from "./charts/genreBubbles.js";
 import { drawRatingHistogram } from "./charts/ratingHistogram.js";
+import { drawGenreProportions } from "./charts/genreProportions.js";
 
 
 
@@ -15,6 +16,7 @@ async function main() {
 
     const { topGenres, updateGenre } = drawGenreBubbles(diary);
     const { updateHistogram } = drawRatingHistogram(diary, topGenres);
+    const { updateProportions } = drawGenreProportions(diary, topGenres);
 
 
   const genreButtons = d3.select("#genre-selector")
@@ -29,6 +31,9 @@ async function main() {
 
     genreButtons.on("click", (event, d) => {
         updateGenre(d);
+        updateHistogram(d);
+        updateProportions(d);
+
         genreButtons.attr("aria-pressed", genre => genre === d);
 
     });

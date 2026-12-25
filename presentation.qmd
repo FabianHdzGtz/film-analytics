@@ -2,6 +2,8 @@
 title: "Film Analytics"
 format: 
   revealjs:
+    width: 1600
+    height: 900
     css: css/components.css
 
 
@@ -34,5 +36,7 @@ Exploring cinematic preferences through genres.
 ```{=html}
 <div id="genre-selector"></div>
 <div id="genre-bubbles"></div>
+<div id="genre-connector"></div>
 <div id="rating-histogram"></div>
+<div id="genre-proportions"></div>
 ```

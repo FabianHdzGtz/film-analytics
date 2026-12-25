@@ -45,6 +45,8 @@ export function drawGenreBubbles(diary) {
     const width = 800;
     const height = 300;
 
+    const meanLineBottom = height + 40;
+
     const margin = {
         top: 40,
         right: 30,
@@ -56,6 +58,13 @@ export function drawGenreBubbles(diary) {
         .append("svg")
         .attr("width", width)
         .attr("height", height);
+
+    const connectorHeight = 40;
+
+const connector = d3.select("#genre-connector")
+    .append("svg")
+    .attr("width", width)
+    .attr("height", connectorHeight);
 
 
 const guides = svg.append("g");
@@ -150,7 +159,7 @@ const hitCircles = hitLayer.selectAll("circle")
     });
 
 
-const animation = svg.transition()
+const animation = d3.transition()
     .duration(500);
 
 circles.transition(animation)
@@ -170,6 +179,39 @@ const offsets = d3.range(
 );
 
 const ticks = offsets.map(i => meanGenre + i * step);
+
+const histX = d3.scaleLinear()
+    .domain(histDomain)
+    .range([margin.left, width - margin.right]);
+
+const limits = [ticks[0], ticks[ticks.length - 1]];
+
+
+const connectorLines = limits.map(rating => {
+
+    const outer = x(rating);
+    const inner = histX(rating);
+
+    return [
+        [outer, 0],
+        [outer, connectorHeight / 2],
+        [inner, connectorHeight / 2],
+        [inner, connectorHeight + 15]
+    ];
+});
+
+
+connector.selectAll("polyline")
+    .data(connectorLines)
+    .join("polyline")
+    .attr("fill", "none")
+    .attr("stroke", "var(--muted)")
+    .attr("stroke-opacity", 0.4)
+    .attr("stroke-width", 0.8)
+    .transition(animation)
+    .attr("points", d =>
+        d.map(([px, py]) => `${px},${py}`).join(" ")
+    );
 
 
 const xAxis = d3.axisTop(x)
@@ -207,13 +249,26 @@ guides.selectAll("line.mean-line")
     .join("line")
     .attr("class", "mean-line")
     .attr("y1", margin.top)
-    .attr("y2", height - margin.bottom)
+    .attr("y2", meanLineBottom)
     .attr("stroke", `var(--genre-${selectedGenre.toLowerCase()})`)
     .attr("stroke-width", 1.5)
     .attr("stroke-dasharray", "6 4")
     .transition(animation)
     .attr("x1", x(meanGenre))
     .attr("x2", x(meanGenre));
+
+
+    guides.selectAll("text.mean-label")
+        .data([meanGenre])
+        .join("text")
+        .attr("class", "mean-label")
+        .attr("y", meanLineBottom + 15)
+        .attr("text-anchor", "middle")
+        .attr("font-size", 14)
+        .attr("fill", "var(--ink)")
+        .text(d => d.toFixed(2))
+        .transition(animation)
+        .attr("x", d => x(d));
 
 
 }
@@ -223,7 +278,7 @@ guides.selectAll("line.mean-line")
 
 
 const histDomain = [0.25, 5.25];
-const ratingSpan = 1.5;
+const ratingSpan = 1;
 
 
 const maxRadius = (height - margin.top - margin.bottom) / 2;
